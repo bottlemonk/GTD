@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Waiting For - GTD{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-semibold text-gray-900">Waiting For</h1>
+        <span class="text-sm text-gray-500">{{ tasks|length }} item{{ tasks|length|pluralize }}</span>
+    </div>
+
+    {% if tasks %}
+    <ul class="space-y-2">
+        {% for task in tasks %}
+        <li id="task-{{ task.id }}" class="group flex items-center gap-3 py-3 px-4 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors">
+            <!-- Activate button (move to Next) -->
+            <button name="state"
+                    hx-post="{% url 'tasks:task_edit' task.id %}"
+                    hx-vals='{"state": "next", "title": "{{ task.title|escapejs }}"}'
+                    hx-target="#task-{{ task.id }}"
+                    hx-swap="outerHTML"
+                    class="flex-shrink-0 w-5 h-5 rounded-full border-2 border-purple-300 hover:border-blue-500 hover:bg-blue-50 focus:outline-none transition-colors"
+                    title="Move to Next Actions">
+            </button>
+
+            <!-- Task info -->
+            <a href="{% url 'tasks:task_detail' task.id %}" class="flex-1 min-w-0">
+                <span class="text-gray-900 hover:text-blue-600">{{ task.title }}</span>
+                {% if task.waiting_for %}
+                <span class="ml-2 text-sm text-purple-600">
+                    <svg class="inline w-3 h-3 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    {{ task.waiting_for }}
+                </span>
+                {% endif %}
+            </a>
+
+            {% if task.project %}
+            <span class="text-xs text-gray-400">{{ task.project.name }}</span>
+            {% endif %}
+
+            <span class="text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">{{ task.created_at|timesince }} ago</span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="py-12 text-center text-gray-500">
+        <svg class="mx-auto h-12 w-12 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <p class="font-medium">Nothing waiting</p>
+        <p class="text-sm mt-1">Items you're waiting on from others will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

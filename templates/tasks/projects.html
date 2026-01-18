@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Projects - GTD{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-semibold text-gray-900">Projects</h1>
+        <button hx-get="{% url 'tasks:project_create' %}"
+                hx-target="#create-form-container"
+                hx-swap="innerHTML"
+                class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            New Project
+        </button>
+    </div>
+
+    <!-- Create form container -->
+    <div id="create-form-container"></div>
+
+    <!-- Active Projects -->
+    <div>
+        <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">Active</h2>
+        <div id="active-projects" class="space-y-3">
+            {% for project in active_projects %}
+                {% include 'tasks/partials/project_card.html' %}
+            {% empty %}
+                <p class="text-gray-400 text-sm py-4">No active projects</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- On Hold Projects -->
+    {% if on_hold_projects %}
+    <div>
+        <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">On Hold</h2>
+        <div class="space-y-3">
+            {% for project in on_hold_projects %}
+                {% include 'tasks/partials/project_card.html' %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Done Projects -->
+    {% if done_projects %}
+    <div>
+        <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">Completed</h2>
+        <div class="space-y-3 opacity-60">
+            {% for project in done_projects %}
+                {% include 'tasks/partials/project_card.html' %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

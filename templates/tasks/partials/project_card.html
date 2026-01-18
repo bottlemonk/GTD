@@ -1,0 +1,24 @@
+<a href="{% url 'tasks:project_detail' project.id %}"
+   id="project-{{ project.id }}"
+   class="block bg-white border border-gray-200 rounded-lg p-4 hover:border-gray-300 transition-colors">
+    <div class="flex items-center justify-between">
+        <div class="flex-1 min-w-0">
+            <h3 class="font-medium text-gray-900 truncate">{{ project.name }}</h3>
+            {% if project.description %}
+            <p class="text-sm text-gray-500 truncate mt-1">{{ project.description }}</p>
+            {% endif %}
+        </div>
+        <div class="flex items-center gap-3 ml-4">
+            <span class="text-sm text-gray-400">{{ project.tasks.count }} task{{ project.tasks.count|pluralize }}</span>
+            {% if project.status == 'on_hold' %}
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
+                On Hold
+            </span>
+            {% elif project.status == 'done' %}
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                Done
+            </span>
+            {% endif %}
+        </div>
+    </div>
+</a>

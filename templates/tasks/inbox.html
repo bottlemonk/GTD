@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Inbox - GTD{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-semibold text-gray-900">Inbox</h1>
+        <div class="flex items-center gap-4">
+            <span class="text-sm text-gray-500">{{ tasks|length }} item{{ tasks|length|pluralize }}</span>
+            {% if tasks %}
+            <a href="{% url 'tasks:clarify' %}"
+               class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 rounded-md hover:bg-blue-100">
+                Process Inbox
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick add form -->
+    <form hx-post="{% url 'tasks:inbox_add' %}"
+          hx-target="#task-list"
+          hx-swap="afterbegin"
+          hx-on::after-request="if(event.detail.successful) this.reset(); this.querySelector('input').focus();"
+          class="flex gap-3">
+        <input type="text"
+               name="title"
+               placeholder="What's on your mind?"
+               autofocus
+               required
+               class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400">
+        <button type="submit"
+                class="px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors">
+            Add
+        </button>
+    </form>
+
+    <!-- Task list -->
+    <ul id="task-list" class="space-y-2">
+        {% for task in tasks %}
+            {% include 'tasks/partials/task_row.html' %}
+        {% empty %}
+            <li id="empty-state" class="py-12 text-center text-gray-500">
+                <svg class="mx-auto h-12 w-12 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+                </svg>
+                <p class="font-medium">Inbox zero!</p>
+                <p class="text-sm mt-1">Capture something above to get started.</p>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Remove empty state when first task is added
+    document.body.addEventListener('htmx:afterSwap', function(evt) {
+        const emptyState = document.getElementById('empty-state');
+        if (emptyState && document.querySelectorAll('#task-list > li:not(#empty-state)').length > 0) {
+            emptyState.remove();
+        }
+    });
+</script>
+{% endblock %}

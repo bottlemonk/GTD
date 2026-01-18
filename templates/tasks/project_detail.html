@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.name }} - GTD{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Back link -->
+    <a href="{% url 'tasks:projects' %}" class="inline-flex items-center text-sm text-gray-500 hover:text-gray-700">
+        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back to Projects
+    </a>
+
+    <!-- Project header -->
+    <div id="project-header">
+        {% include 'tasks/partials/project_header.html' %}
+    </div>
+
+    <!-- Add task form -->
+    <form hx-post="{% url 'tasks:project_add_task' project.id %}"
+          hx-target="#project-tasks"
+          hx-swap="afterbegin"
+          hx-on::after-request="if(event.detail.successful) this.reset();"
+          class="flex gap-3">
+        <input type="text"
+               name="title"
+               placeholder="Add a task to this project..."
+               required
+               class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        <button type="submit"
+                class="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700">
+            Add
+        </button>
+    </form>
+
+    <!-- Active tasks -->
+    <div>
+        <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">Tasks</h2>
+        <ul id="project-tasks" class="space-y-2">
+            {% for task in tasks %}
+                {% include 'tasks/partials/task_row.html' %}
+            {% empty %}
+                <li class="py-8 text-center text-gray-400">
+                    No tasks yet. Add one above.
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Completed tasks -->
+    {% if completed_tasks %}
+    <div>
+        <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">Completed</h2>
+        <ul class="space-y-2 opacity-60">
+            {% for task in completed_tasks %}
+            <li class="flex items-center gap-3 py-2 px-4 bg-gray-50 border border-gray-200 rounded-lg">
+                <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="flex-1 text-gray-500 line-through">{{ task.title }}</span>
+                <span class="text-xs text-gray-400">{{ task.completed_at|date:"M j" }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Delete project -->
+    <div class="pt-6 border-t border-gray-200">
+        <button hx-post="{% url 'tasks:project_delete' project.id %}"
+                hx-confirm="Delete this project? Tasks will become unassigned."
+                hx-on::after-request="if(event.detail.successful) window.location.href='{% url 'tasks:projects' %}'"
+                class="text-sm text-red-600 hover:text-red-800">
+            Delete project
+        </button>
+    </div>
+</div>
+{% endblock %}

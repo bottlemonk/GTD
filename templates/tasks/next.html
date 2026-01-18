@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Next Actions - GTD{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-semibold text-gray-900">Next Actions</h1>
+    </div>
+
+    {% if not overdue and not due_today and not by_project and not no_project %}
+    <div class="py-12 text-center text-gray-500">
+        <svg class="mx-auto h-12 w-12 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <p class="font-medium">No next actions</p>
+        <p class="text-sm mt-1">Process your <a href="{% url 'tasks:inbox' %}" class="text-blue-600 hover:underline">inbox</a> to add next actions.</p>
+    </div>
+    {% else %}
+
+    <!-- Overdue -->
+    {% if overdue %}
+    <div>
+        <h2 class="text-sm font-medium text-red-600 uppercase tracking-wide mb-3 flex items-center">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Overdue
+        </h2>
+        <ul class="space-y-2">
+            {% for task in overdue %}
+                {% include 'tasks/partials/task_row.html' %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Due Today -->
+    {% if due_today %}
+    <div>
+        <h2 class="text-sm font-medium text-blue-600 uppercase tracking-wide mb-3">Due Today</h2>
+        <ul class="space-y-2">
+            {% for task in due_today %}
+                {% include 'tasks/partials/task_row.html' %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- By Project -->
+    {% for group in by_project %}
+    <div>
+        <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">
+            <a href="{% url 'tasks:project_detail' group.project.id %}" class="hover:text-gray-700">
+                {{ group.project.name }}
+            </a>
+        </h2>
+        <ul class="space-y-2">
+            {% for task in group.tasks %}
+                {% include 'tasks/partials/task_row.html' %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+
+    <!-- No Project -->
+    {% if no_project %}
+    <div>
+        <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">No Project</h2>
+        <ul class="space-y-2">
+            {% for task in no_project %}
+                {% include 'tasks/partials/task_row.html' %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+<div class="bg-white border border-gray-200 rounded-lg p-6">
+    <div class="flex items-start justify-between gap-4">
+        <div class="flex-1">
+            <h1 class="text-2xl font-semibold text-gray-900">{{ project.name }}</h1>
+            {% if project.description %}
+            <p class="text-gray-600 mt-2">{{ project.description }}</p>
+            {% endif %}
+            <div class="flex items-center gap-3 mt-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                    {% if project.status == 'active' %}bg-blue-100 text-blue-800
+                    {% elif project.status == 'on_hold' %}bg-yellow-100 text-yellow-800
+                    {% else %}bg-green-100 text-green-800{% endif %}">
+                    {{ project.get_status_display }}
+                </span>
+                <span class="text-sm text-gray-500">{{ project.tasks.count }} task{{ project.tasks.count|pluralize }}</span>
+            </div>
+        </div>
+        <button hx-get="{% url 'tasks:project_edit' project.id %}"
+                hx-target="#project-header"
+                hx-swap="innerHTML"
+                class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+            Edit
+        </button>
+    </div>
+</div>

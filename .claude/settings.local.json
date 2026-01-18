@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(claude mcp add:*)",
+      "Bash(.venv/Scripts/python.exe:*)",
+      "Bash(.venv/Scripts/uv.exe add:*)",
+      "Bash(uv add:*)",
+      "Bash(python manage.py migrate:*)",
+      "Bash(timeout 5 python:*)",
+      "Bash(python manage.py:*)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "supabase"
+  ],
+  "mcpServers": {
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "CONTEXT7_API_KEY": "ctx7sk-4c85f309-1e69-44d2-9e54-cd1071eff1f8"
+      }
+    }
+  }
+}

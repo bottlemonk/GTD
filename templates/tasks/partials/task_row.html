@@ -1,0 +1,24 @@
+<li id="task-{{ task.id }}" class="group flex items-center gap-3 py-3 px-4 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors">
+    <!-- Complete button -->
+    <button hx-post="{% url 'tasks:task_complete' task.id %}"
+            hx-target="#task-{{ task.id }}"
+            hx-swap="outerHTML"
+            class="flex-shrink-0 w-5 h-5 rounded-full border-2 border-gray-300 hover:border-green-500 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors"
+            title="Mark complete">
+    </button>
+
+    <!-- Task title (clickable) -->
+    <a href="{% url 'tasks:task_detail' task.id %}" class="flex-1 text-gray-900 hover:text-blue-600">
+        {{ task.title }}
+    </a>
+
+    <!-- Due date if set -->
+    {% if task.due_date %}
+    <span class="text-xs px-2 py-0.5 rounded-full {% if task.due_date < today %}bg-red-100 text-red-700{% else %}bg-gray-100 text-gray-600{% endif %}">
+        {{ task.due_date|date:"M j" }}
+    </span>
+    {% endif %}
+
+    <!-- Timestamp -->
+    <span class="text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">{{ task.created_at|timesince }} ago</span>
+</li>

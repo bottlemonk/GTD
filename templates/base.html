@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GTD{% endblock %}</title>
+
+    <!-- Tailwind CSS (Play CDN for development) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+
+    <style>
+        /* HTMX loading indicator */
+        .htmx-request .htmx-indicator {
+            display: inline-block;
+        }
+        .htmx-indicator {
+            display: none;
+        }
+        /* Subtle loading state for buttons */
+        .htmx-request {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        /* Focus visible for keyboard navigation */
+        :focus-visible {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+        /* Keyboard shortcut badges */
+        .kbd {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.25rem;
+            height: 1.25rem;
+            padding: 0 0.25rem;
+            font-size: 0.625rem;
+            font-weight: 500;
+            font-family: ui-monospace, monospace;
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 0.25rem;
+            color: #6b7280;
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="h-full" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <div class="min-h-full">
+        <!-- Mobile menu button -->
+        <div class="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-gray-200 px-4 py-3">
+            <button id="mobile-menu-btn" type="button" class="text-gray-500 hover:text-gray-700">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <span class="ml-3 text-lg font-semibold text-gray-900">GTD</span>
+        </div>
+
+        <!-- Overlay for mobile -->
+        <div id="mobile-overlay" class="hidden lg:hidden fixed inset-0 z-40 bg-gray-600 bg-opacity-50"></div>
+
+        <!-- Navigation sidebar -->
+        <nav id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-white border-r border-gray-200 z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+            <div class="flex flex-col h-full">
+                <!-- Logo/Brand -->
+                <div class="flex items-center justify-between h-16 px-6 border-b border-gray-200">
+                    <h1 class="text-xl font-semibold text-gray-900">GTD</h1>
+                    <button id="close-sidebar" class="lg:hidden text-gray-400 hover:text-gray-600">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Navigation links -->
+                <div class="flex-1 py-4 overflow-y-auto">
+                    <ul class="space-y-1 px-3">
+                        <li>
+                            <a href="{% url 'tasks:inbox' %}"
+                               class="flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md {% if request.resolver_match.url_name == 'inbox' %}bg-gray-100 text-gray-900{% else %}text-gray-600 hover:bg-gray-50 hover:text-gray-900{% endif %}">
+                                <span class="flex items-center">
+                                    <svg class="mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+                                    </svg>
+                                    Inbox
+                                </span>
+                                <span class="kbd hidden lg:inline-flex">i</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'tasks:clarify' %}"
+                               class="flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md {% if request.resolver_match.url_name == 'clarify' %}bg-gray-100 text-gray-900{% else %}text-gray-600 hover:bg-gray-50 hover:text-gray-900{% endif %}">
+                                <span class="flex items-center">
+                                    <svg class="mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                                    </svg>
+                                    Clarify
+                                </span>
+                                <span class="kbd hidden lg:inline-flex">c</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'tasks:next' %}"
+                               class="flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md {% if request.resolver_match.url_name == 'next' %}bg-gray-100 text-gray-900{% else %}text-gray-600 hover:bg-gray-50 hover:text-gray-900{% endif %}">
+                                <span class="flex items-center">
+                                    <svg class="mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                    </svg>
+                                    Next Actions
+                                </span>
+                                <span class="kbd hidden lg:inline-flex">n</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'tasks:projects' %}"
+                               class="flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md {% if request.resolver_match.url_name == 'projects' or request.resolver_match.url_name == 'project_detail' %}bg-gray-100 text-gray-900{% else %}text-gray-600 hover:bg-gray-50 hover:text-gray-900{% endif %}">
+                                <span class="flex items-center">
+                                    <svg class="mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+                                    </svg>
+                                    Projects
+                                </span>
+                                <span class="kbd hidden lg:inline-flex">p</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'tasks:waiting' %}"
+                               class="flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md {% if request.resolver_match.url_name == 'waiting' %}bg-gray-100 text-gray-900{% else %}text-gray-600 hover:bg-gray-50 hover:text-gray-900{% endif %}">
+                                <span class="flex items-center">
+                                    <svg class="mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Waiting For
+                                </span>
+                                <span class="kbd hidden lg:inline-flex">w</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'tasks:someday' %}"
+                               class="flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md {% if request.resolver_match.url_name == 'someday' %}bg-gray-100 text-gray-900{% else %}text-gray-600 hover:bg-gray-50 hover:text-gray-900{% endif %}">
+                                <span class="flex items-center">
+                                    <svg class="mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                                    </svg>
+                                    Someday/Maybe
+                                </span>
+                                <span class="kbd hidden lg:inline-flex">s</span>
+                            </a>
+                        </li>
+
+                        <li class="pt-4 mt-4 border-t border-gray-200">
+                            <a href="{% url 'tasks:completed' %}"
+                               class="flex items-center px-3 py-2 text-sm font-medium rounded-md {% if request.resolver_match.url_name == 'completed' %}bg-gray-100 text-gray-900{% else %}text-gray-600 hover:bg-gray-50 hover:text-gray-900{% endif %}">
+                                <svg class="mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                Completed
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Keyboard hint -->
+                <div class="hidden lg:block px-6 py-3 border-t border-gray-200">
+                    <p class="text-xs text-gray-400">Press <span class="kbd">?</span> for shortcuts</p>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main content -->
+        <main class="lg:pl-64 pt-14 lg:pt-0">
+            <div class="py-6">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Keyboard shortcuts modal -->
+    <div id="shortcuts-modal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75" onclick="document.getElementById('shortcuts-modal').classList.add('hidden')"></div>
+            <div class="relative bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Keyboard Shortcuts</h3>
+                <div class="space-y-3 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Go to Inbox</span>
+                        <span class="kbd">i</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Go to Clarify</span>
+                        <span class="kbd">c</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Go to Next Actions</span>
+                        <span class="kbd">n</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Go to Projects</span>
+                        <span class="kbd">p</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Go to Waiting For</span>
+                        <span class="kbd">w</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Go to Someday/Maybe</span>
+                        <span class="kbd">s</span>
+                    </div>
+                    <div class="flex justify-between border-t border-gray-200 pt-3 mt-3">
+                        <span class="text-gray-600">Quick add (on Inbox)</span>
+                        <span class="kbd">a</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Close modal / Cancel</span>
+                        <span class="kbd">Esc</span>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('shortcuts-modal').classList.add('hidden')"
+                        class="mt-6 w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('mobile-overlay');
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const closeBtn = document.getElementById('close-sidebar');
+
+        function openSidebar() {
+            sidebar.classList.remove('-translate-x-full');
+            overlay.classList.remove('hidden');
+        }
+        function closeSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            overlay.classList.add('hidden');
+        }
+
+        if (menuBtn) menuBtn.addEventListener('click', openSidebar);
+        if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+        if (overlay) overlay.addEventListener('click', closeSidebar);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Don't trigger if typing in an input
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
+                // Escape to blur input
+                if (e.key === 'Escape') {
+                    e.target.blur();
+                }
+                return;
+            }
+
+            // Navigation shortcuts
+            const shortcuts = {
+                'i': '{% url "tasks:inbox" %}',
+                'c': '{% url "tasks:clarify" %}',
+                'n': '{% url "tasks:next" %}',
+                'p': '{% url "tasks:projects" %}',
+                'w': '{% url "tasks:waiting" %}',
+                's': '{% url "tasks:someday" %}',
+            };
+
+            if (shortcuts[e.key]) {
+                e.preventDefault();
+                window.location.href = shortcuts[e.key];
+                return;
+            }
+
+            // Quick add on inbox (focus the input)
+            if (e.key === 'a') {
+                const addInput = document.querySelector('input[name="title"]');
+                if (addInput) {
+                    e.preventDefault();
+                    addInput.focus();
+                }
+                return;
+            }
+
+            // Show shortcuts modal
+            if (e.key === '?') {
+                e.preventDefault();
+                document.getElementById('shortcuts-modal').classList.toggle('hidden');
+                return;
+            }
+
+            // Escape to close modals
+            if (e.key === 'Escape') {
+                document.getElementById('shortcuts-modal').classList.add('hidden');
+                const waitingModal = document.getElementById('waiting-modal');
+                if (waitingModal) waitingModal.classList.add('hidden');
+                closeSidebar();
+            }
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

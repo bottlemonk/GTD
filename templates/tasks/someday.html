@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Someday/Maybe - GTD{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-semibold text-gray-900">Someday/Maybe</h1>
+        <span class="text-sm text-gray-500">{{ tasks|length }} item{{ tasks|length|pluralize }}</span>
+    </div>
+
+    {% if tasks %}
+    <ul class="space-y-2">
+        {% for task in tasks %}
+        <li id="task-{{ task.id }}" class="group flex items-center gap-3 py-3 px-4 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors">
+            <!-- Activate button (move to Next) -->
+            <button name="state"
+                    hx-post="{% url 'tasks:task_edit' task.id %}"
+                    hx-vals='{"state": "next", "title": "{{ task.title|escapejs }}"}'
+                    hx-target="#task-{{ task.id }}"
+                    hx-swap="outerHTML"
+                    class="flex-shrink-0 px-2 py-0.5 text-xs font-medium text-blue-600 bg-blue-50 rounded hover:bg-blue-100 focus:outline-none transition-colors"
+                    title="Move to Next Actions">
+                Activate
+            </button>
+
+            <!-- Task info -->
+            <a href="{% url 'tasks:task_detail' task.id %}" class="flex-1 text-gray-900 hover:text-blue-600">
+                {{ task.title }}
+            </a>
+
+            {% if task.project %}
+            <span class="text-xs text-gray-400">{{ task.project.name }}</span>
+            {% endif %}
+
+            <span class="text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">{{ task.created_at|timesince }} ago</span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="py-12 text-center text-gray-500">
+        <svg class="mx-auto h-12 w-12 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+        </svg>
+        <p class="font-medium">No someday items</p>
+        <p class="text-sm mt-1">Future possibilities and ideas will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
